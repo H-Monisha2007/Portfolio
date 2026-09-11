@@ -1,0 +1,441 @@
+/* ============================================================
+   MONISHA H — AI Portfolio | Animations & Reveal Effects
+   ============================================================ */
+
+/* ==================== SCROLL REVEAL BASE ==================== */
+.reveal {
+    opacity: 0;
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Base state for reveal if no specific direction is applied */
+.reveal:not(.slide-up):not(.slide-left):not(.slide-right):not(.fade-in) {
+    transform: translateY(20px);
+}
+
+/* Slide directions (Pre-reveal states) */
+.reveal.slide-up {
+    transform: translateY(40px);
+}
+
+.reveal.slide-left {
+    transform: translateX(-50px);
+}
+
+.reveal.slide-right {
+    transform: translateX(50px);
+}
+
+.reveal.fade-in {
+    transform: scale(0.97);
+}
+
+/* Active State MUST come AFTER initial states in CSS cascade to correctly override them */
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0) translateX(0) scale(1);
+}
+
+/* Stagger delays */
+.delay-1 {
+    transition-delay: 0.1s !important;
+}
+
+.delay-2 {
+    transition-delay: 0.2s !important;
+}
+
+.delay-3 {
+    transition-delay: 0.3s !important;
+}
+
+.delay-4 {
+    transition-delay: 0.4s !important;
+}
+
+.delay-5 {
+    transition-delay: 0.5s !important;
+}
+
+/* ==================== SKILL BADGE ANIMATIONS ==================== */
+.skill-badge {
+    animation: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.skill-category.active .skill-badge {
+    animation: badgePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.skill-category.active .skill-badge:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.skill-category.active .skill-badge:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.skill-category.active .skill-badge:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+.skill-category.active .skill-badge:nth-child(4) {
+    animation-delay: 0.2s;
+}
+
+.skill-category.active .skill-badge:nth-child(5) {
+    animation-delay: 0.25s;
+}
+
+.skill-category.active .skill-badge:nth-child(6) {
+    animation-delay: 0.3s;
+}
+
+.skill-category.active .skill-badge:nth-child(7) {
+    animation-delay: 0.35s;
+}
+
+@keyframes badgePop {
+    0% {
+        opacity: 0;
+        transform: scale(0.6) translateY(10px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* ==================== CARD HOVER GLOW ==================== */
+.glass-card {
+    position: relative;
+}
+
+.glass-card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg,
+            rgba(99, 102, 241, 0),
+            rgba(99, 102, 241, 0.1),
+            rgba(139, 92, 246, 0));
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: -1;
+    filter: blur(8px);
+}
+
+.glass-card:hover::after {
+    opacity: 1;
+}
+
+/* ==================== ACHIEVEMENT CARD PULSE ==================== */
+.achievement-card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.achievement-card:hover {
+    transform: translateY(-6px) scale(1.02);
+}
+
+.achievement-card:hover .ach-icon {
+    animation: iconBounce 0.5s ease;
+}
+
+@keyframes iconBounce {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    40% {
+        transform: translateY(-8px);
+    }
+
+    60% {
+        transform: translateY(-4px);
+    }
+}
+
+/* ==================== CERTIFICATION CARD ==================== */
+.cert-card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cert-card:hover {
+    transform: translateY(-4px);
+}
+
+/* ==================== SOFT SKILL CARD ==================== */
+.soft-card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.soft-card:hover {
+    transform: translateY(-6px);
+}
+
+.soft-card:hover .soft-icon {
+    animation: softIconWiggle 0.6s ease;
+}
+
+@keyframes softIconWiggle {
+
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    25% {
+        transform: rotate(-10deg);
+    }
+
+    50% {
+        transform: rotate(10deg);
+    }
+
+    75% {
+        transform: rotate(-5deg);
+    }
+}
+
+/* ==================== CONTACT ITEM HOVER ==================== */
+.contact-item {
+    transition: all 0.3s ease;
+}
+
+.contact-item:hover .contact-item-icon {
+    background: rgba(99, 102, 241, 0.2);
+    transform: scale(1.1);
+}
+
+.contact-item-icon {
+    transition: all 0.3s ease;
+}
+
+/* ==================== BUTTON RIPPLE ==================== */
+.btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.btn:active::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* ==================== GRADIENT TEXT SHIMMER ==================== */
+@keyframes gradientShimmer {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.hero-name .gradient-text {
+    background-size: 200% 200%;
+    animation: gradientShimmer 6s ease-in-out infinite;
+}
+
+/* ==================== FLOAT ANIMATIONS ==================== */
+@keyframes gentleFloat {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.profile-photo-container {
+    animation: gentleFloat 6s ease-in-out infinite;
+}
+
+/* ==================== COUNTER ANIMATION ==================== */
+.counter {
+    transition: color 0.3s ease;
+}
+
+/* ==================== NAV LINK UNDERLINE ==================== */
+.nav-link::before {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--gradient-primary);
+    border-radius: 1px;
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+.nav-link:hover::before {
+    width: 60%;
+}
+
+.nav-link.active::before {
+    width: 0;
+}
+
+/* ==================== EXP CARD CONNECTOR GLOW ==================== */
+.exp-dot {
+    transition: all 0.3s ease;
+}
+
+.exp-card:hover .exp-dot {
+    box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.2),
+        0 0 20px rgba(99, 102, 241, 0.3);
+}
+
+/* ==================== HERO BADGE GLOW ==================== */
+.hero-badge {
+    animation: badgeGlow 3s ease-in-out infinite;
+}
+
+@keyframes badgeGlow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+    }
+
+    50% {
+        box-shadow: 0 0 10px 0 rgba(129, 140, 248, 0.15);
+    }
+}
+
+.hover-glow {
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.hover-glow:hover {
+    box-shadow: 0 0 15px rgba(129, 140, 248, 0.25) !important;
+}
+
+.hover-lift {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* ==================== SECTION DIVIDER ==================== */
+.section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+}
+
+.hero-section::before {
+    display: none;
+}
+
+/* ==================== LOADING TRANSITION ==================== */
+body.loading {
+    overflow: hidden;
+}
+
+main {
+    opacity: 1;
+    transition: opacity 0.4s ease;
+}
+
+body.loading main {
+    opacity: 0;
+}
+
+/* ==================== FORM FOCUS RING ==================== */
+.form-input:focus {
+    animation: focusPulse 0.3s ease;
+}
+
+@keyframes focusPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.3);
+    }
+
+    100% {
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+}
+
+/* ==================== SOCIAL ICON LINK HOVER ==================== */
+.social-icon-link {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.social-icon-link:hover svg {
+    transform: scale(1.1);
+    transition: transform 0.3s ease;
+}
+
+/* ==================== BACK TO TOP PULSE ==================== */
+.back-to-top.visible {
+    animation: subtlePulse 2s ease-in-out infinite;
+}
+
+@keyframes subtlePulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+    }
+
+    50% {
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+}
+
+/* ==================== REDUCED MOTION ==================== */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
+}
