@@ -4,42 +4,98 @@
 
 /* ==================== TABLET: < 1024px ==================== */
 @media (max-width: 1024px) {
+
+    /* --- Hero: flatten .hero-content so children can be re-ordered --- */
     .hero-grid {
-        grid-template-columns: 1fr;
-        gap: 3rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
         text-align: center;
     }
 
+    /* "display: contents" makes the wrapper invisible to flex layout,
+       so its children become direct flex items that we can reorder. */
     .hero-content {
+        display: contents;
+    }
+
+    /* Desired mobile order:
+       1  .hero-badge            (Availability)
+       2  .hero-titles           (Hi, I'm MONISHA H  +  AI Engineer)
+       3  .hero-visual           (Profile Photo)
+       4  .hero-desc             (Description)
+       5  .hero-stats            (Stats cards)
+       6  .hero-buttons          (CTA Buttons)
+       7  .hero-socials          (Social icons)
+       8  .hero-specialization   (typing animation — inside .hero-titles, keep natural flow) */
+    .hero-badge {
         order: 1;
     }
 
-    .hero-visual {
+    .hero-titles {
         order: 2;
     }
 
-    .hero-name {
-        font-size: 2.8rem;
+    .hero-visual {
+        order: 3;
+    }
+
+    .hero-desc {
+        order: 4;
+    }
+
+    .hero-stats {
+        order: 5;
+    }
+
+    .hero-buttons {
+        order: 6;
+    }
+
+    .hero-socials {
+        order: 7;
+    }
+
+    /* Spacing between the re-ordered items */
+    .hero-badge {
+        margin-left: auto;
+        margin-right: auto;
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-titles {
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-visual {
+        margin-bottom: 1.5rem;
     }
 
     .hero-desc {
         margin-left: auto;
         margin-right: auto;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-stats {
+        justify-content: center;
+        margin-bottom: 1.5rem;
     }
 
     .hero-buttons {
         justify-content: center;
+        margin-bottom: 1.5rem;
     }
 
     .hero-socials {
         justify-content: center;
     }
 
-    .hero-badge {
-        margin-left: auto;
-        margin-right: auto;
+    .hero-name {
+        font-size: 2.8rem;
     }
 
+    /* --- Non-hero tablet rules (unchanged) --- */
     .about-grid {
         grid-template-columns: 1fr;
         gap: 3rem;
@@ -155,8 +211,8 @@
 
     .hero-section {
         min-height: auto;
-        padding-top: 7rem;
-        padding-bottom: 4rem;
+        padding-top: 6rem;
+        padding-bottom: 3rem;
     }
 
     .hero-name {
@@ -169,15 +225,42 @@
 
     .hero-specialization {
         font-size: 0.95rem;
+        flex-wrap: wrap;
+        justify-content: center;
     }
 
     .hero-desc {
         font-size: 0.9rem;
     }
 
+    /* Tighten hero item spacing on mobile */
+    .hero-badge {
+        margin-bottom: 1rem;
+    }
+
+    .hero-titles {
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-visual {
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-desc {
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-stats {
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-buttons {
+        margin-bottom: 1.25rem;
+    }
+
     .profile-photo-container {
-        width: 260px;
-        height: 260px;
+        width: 240px;
+        height: 240px;
     }
 
     .about-cards-col {
@@ -242,6 +325,11 @@
         padding: 0 1.25rem;
     }
 
+    .hero-section {
+        padding-top: 5.5rem;
+        padding-bottom: 2.5rem;
+    }
+
     .hero-name {
         font-size: 1.8rem;
     }
@@ -255,8 +343,33 @@
     }
 
     .profile-photo-container {
-        width: 220px;
-        height: 220px;
+        width: 200px;
+        height: 200px;
+    }
+
+    /* Tighter spacing on small mobile */
+    .hero-badge {
+        margin-bottom: 0.75rem;
+    }
+
+    .hero-titles {
+        margin-bottom: 1rem;
+    }
+
+    .hero-visual {
+        margin-bottom: 1rem;
+    }
+
+    .hero-desc {
+        margin-bottom: 1rem;
+    }
+
+    .hero-stats {
+        margin-bottom: 1rem;
+    }
+
+    .hero-buttons {
+        margin-bottom: 1rem;
     }
 
     .hero-buttons {
