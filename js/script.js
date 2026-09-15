@@ -269,117 +269,194 @@
         });
     });
 
-    // ==================== CONTACT FORM VALIDATION ====================
+    // ==================== CONTACT FORM VALIDATION & SUBMISSION ====================
     const contactForm = document.getElementById('contact-form');
     const formSuccess = document.getElementById('form-success');
+    const formSubmitError = document.getElementById('form-submit-error');
+    const formSubmitErrorText = document.getElementById('form-submit-error-text');
 
     if (contactForm) {
+        const nameInput = document.getElementById('form-name');
+        const emailInput = document.getElementById('form-email');
+        const subjectInput = document.getElementById('form-subject');
+        const messageInput = document.getElementById('form-message');
+
+        const nameError = document.getElementById('name-error');
+        const emailError = document.getElementById('email-error');
+        const subjectError = document.getElementById('subject-error');
+        const messageError = document.getElementById('message-error');
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        // Real-time error clearance as user types
+        [
+            { input: nameInput, error: nameError, validate: val => val.trim().length >= 2 },
+            { input: emailInput, error: emailError, validate: val => emailPattern.test(val.trim()) },
+            { input: subjectInput, error: subjectError, validate: val => val.trim().length >= 2 },
+            { input: messageInput, error: messageError, validate: val => val.trim().length >= 10 }
+        ].forEach(field => {
+            if (field.input) {
+                field.input.addEventListener('input', () => {
+                    if (field.validate(field.input.value)) {
+                        hideError(field.input, field.error);
+                    }
+                });
+            }
+        });
+
         contactForm.addEventListener('submit', function (e) {
             e.preventDefault();
             let isValid = true;
+            let firstInvalidInput = null;
 
-            // Name
-            const name = document.getElementById('form-name');
-            const nameError = document.getElementById('name-error');
-            if (name && name.value.trim().length < 2) {
-                showError(nameError, 'Please enter your name');
+            // Name validation
+            if (!nameInput || nameInput.value.trim().length < 2) {
+                showError(nameInput, nameError, 'Please enter your full name (at least 2 characters)');
                 isValid = false;
+                if (!firstInvalidInput) firstInvalidInput = nameInput;
             } else {
-                hideError(nameError);
+                hideError(nameInput, nameError);
             }
 
-            // Email
-            const email = document.getElementById('form-email');
-            const emailError = document.getElementById('email-error');
-            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (email && !emailPattern.test(email.value.trim())) {
-                showError(emailError, 'Please enter a valid email');
+            // Email validation
+            if (!emailInput || !emailPattern.test(emailInput.value.trim())) {
+                showError(emailInput, emailError, 'Please enter a valid email address');
                 isValid = false;
+                if (!firstInvalidInput) firstInvalidInput = emailInput;
             } else {
-                hideError(emailError);
+                hideError(emailInput, emailError);
             }
 
-            // Subject
-            const subject = document.getElementById('form-subject');
-            const subjectError = document.getElementById('subject-error');
-            if (subject && subject.value.trim().length < 2) {
-                showError(subjectError, 'Please enter a subject');
+            // Subject validation
+            if (!subjectInput || subjectInput.value.trim().length < 2) {
+                showError(subjectInput, subjectError, 'Please enter a subject (at least 2 characters)');
                 isValid = false;
+                if (!firstInvalidInput) firstInvalidInput = subjectInput;
             } else {
-                hideError(subjectError);
+                hideError(subjectInput, subjectError);
             }
 
-            // Message
-            const message = document.getElementById('form-message');
-            const messageError = document.getElementById('message-error');
-            if (message && message.value.trim().length < 10) {
-                showError(messageError, 'Message must be at least 10 characters');
+            // Message validation
+            if (!messageInput || messageInput.value.trim().length < 10) {
+                showError(messageInput, messageError, 'Message must be at least 10 characters long');
                 isValid = false;
+                if (!firstInvalidInput) firstInvalidInput = messageInput;
             } else {
-                hideError(messageError);
+                hideError(messageInput, messageError);
             }
 
-            if (isValid) {
-                const submitBtn = document.getElementById('form-submit');
-                const formSubmitError = document.getElementById('form-submit-error');
-                const defaultBtnHTML = `<span>Send Message</span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                    </svg>`;
+            if (!isValid) {
+                if (firstInvalidInput) firstInvalidInput.focus();
+                return;
+            }
 
-                if (formSuccess) formSuccess.classList.remove('visible');
-                if (formSubmitError) formSubmitError.classList.remove('visible');
+            // Submit logic
+            const submitBtn = document.getElementById('form-submit');
+            const defaultBtnHTML = `<span>Send Message</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>`;
+            const loadingBtnHTML = `<span>Sending...</span>
+                <svg class="spinner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="2" x2="12" y2="6"/>
+                    <line x1="12" y1="18" x2="12" y2="22"/>
+                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+                    <line x1="2" y1="12" x2="6" y2="12"/>
+                    <line x1="18" y1="12" x2="22" y2="12"/>
+                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+                </svg>`;
 
-                if (submitBtn) {
-                    submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<span>Sending...</span>';
-                }
+            if (formSuccess) formSuccess.classList.remove('visible');
+            if (formSubmitError) formSubmitError.classList.remove('visible');
 
-                // Real submission to Formspree
-                fetch(contactForm.action, {
+            // Disable button during submission to prevent duplicate requests
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = loadingBtnHTML;
+            }
+
+            // Target endpoint: FormSubmit endpoint or fallback
+            let actionUrl = contactForm.action;
+            if (!actionUrl || actionUrl.includes('YOUR_FORMSPREE_ID')) {
+                actionUrl = 'https://formsubmit.co/ajax/hmonisha2007@gmail.com';
+            }
+
+            const formDataObj = {
+                name: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                subject: subjectInput.value.trim(),
+                _subject: `[Portfolio Contact] ${subjectInput.value.trim()}`,
+                message: messageInput.value.trim()
+            };
+
+            const fetchOptions = actionUrl.includes('formsubmit.co')
+                ? {
                     method: 'POST',
-                    body: new FormData(contactForm),
-                    headers: { 'Accept': 'application/json' }
-                })
-                    .then((response) => {
-                        if (response.ok) {
-                            contactForm.reset();
-                            if (formSuccess) formSuccess.classList.add('visible');
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(formDataObj)
+                }
+                : {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    body: new FormData(contactForm)
+                };
 
-                            // Hide success after 5 seconds
-                            setTimeout(() => {
-                                if (formSuccess) formSuccess.classList.remove('visible');
-                            }, 5000);
-                        } else {
-                            // Formspree returned an error - do not claim success
-                            if (formSubmitError) formSubmitError.classList.add('visible');
-                        }
-                    })
-                    .catch(() => {
-                        // Network/request failure - do not claim success
+            fetch(actionUrl, fetchOptions)
+                .then(async (response) => {
+                    let data = {};
+                    try {
+                        data = await response.json();
+                    } catch (err) {
+                        // ignore JSON parse error
+                    }
+
+                    if (response.ok && (data.success !== 'false' && data.success !== false)) {
+                        contactForm.reset();
+                        if (formSuccess) formSuccess.classList.add('visible');
+
+                        // Hide success message after 7 seconds
+                        setTimeout(() => {
+                            if (formSuccess) formSuccess.classList.remove('visible');
+                        }, 7000);
+                    } else {
+                        const errMsg = data.message || 'Something went wrong. Please try again or email me directly at hmonisha2007@gmail.com.';
+                        if (formSubmitErrorText) formSubmitErrorText.textContent = errMsg;
                         if (formSubmitError) formSubmitError.classList.add('visible');
-                    })
-                    .finally(() => {
-                        if (submitBtn) {
-                            submitBtn.disabled = false;
-                            submitBtn.innerHTML = defaultBtnHTML;
-                        }
-                    });
-            }
+                    }
+                })
+                .catch(() => {
+                    if (formSubmitErrorText) formSubmitErrorText.textContent = 'Unable to send message due to a network issue. Please check your connection or email hmonisha2007@gmail.com directly.';
+                    if (formSubmitError) formSubmitError.classList.add('visible');
+                })
+                .finally(() => {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = defaultBtnHTML;
+                    }
+                });
         });
     }
 
-    function showError(el, msg) {
-        if (el) {
-            el.textContent = msg;
-            el.classList.add('visible');
+    function showError(inputEl, errorEl, msg) {
+        if (inputEl) inputEl.classList.add('is-invalid');
+        if (errorEl) {
+            errorEl.textContent = msg;
+            errorEl.classList.add('visible');
         }
     }
 
-    function hideError(el) {
-        if (el) {
-            el.textContent = '';
-            el.classList.remove('visible');
+    function hideError(inputEl, errorEl) {
+        if (inputEl) inputEl.classList.remove('is-invalid');
+        if (errorEl) {
+            errorEl.textContent = '';
+            errorEl.classList.remove('visible');
         }
     }
 
