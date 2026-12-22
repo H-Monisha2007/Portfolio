@@ -287,6 +287,7 @@
         const messageError = document.getElementById('message-error');
 
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        let isSubmitting = false;
 
         // Real-time error clearance as user types
         [
@@ -306,6 +307,11 @@
 
         contactForm.addEventListener('submit', function (e) {
             e.preventDefault();
+            if (isSubmitting) return;
+
+            if (formSuccess) formSuccess.classList.remove('visible');
+            if (formSubmitError) formSubmitError.classList.remove('visible');
+
             let isValid = true;
             let firstInvalidInput = null;
 
@@ -350,12 +356,8 @@
                 return;
             }
 
-            // Submit logic
-            const submitBtn = document.getElementById('form-submit');
-            const defaultBtnHTML = `<span>Send Message</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                </svg>`;
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            const defaultBtnHTML = submitBtn ? submitBtn.innerHTML : '';
             const loadingBtnHTML = `<span>Sending...</span>
                 <svg class="spinner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="2" x2="12" y2="6"/>
@@ -368,21 +370,14 @@
                     <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
                 </svg>`;
 
-            if (formSuccess) formSuccess.classList.remove('visible');
-            if (formSubmitError) formSubmitError.classList.remove('visible');
-
-            // Disable button during submission to prevent duplicate requests
+            isSubmitting = true;
             if (submitBtn) {
                 submitBtn.disabled = true;
+                submitBtn.setAttribute('aria-busy', 'true');
                 submitBtn.innerHTML = loadingBtnHTML;
             }
 
-            // Target endpoint: FormSubmit endpoint or fallback
-            let actionUrl = contactForm.action;
-            if (!actionUrl || actionUrl.includes('YOUR_FORMSPREE_ID')) {
-                actionUrl = 'https://formsubmit.co/ajax/hmonisha2007@gmail.com';
-            }
-
+            const actionUrl = contactForm.action;
             const formDataObj = {
                 name: nameInput.value.trim(),
                 email: emailInput.value.trim(),
@@ -391,53 +386,49 @@
                 message: messageInput.value.trim()
             };
 
-            const fetchOptions = actionUrl.includes('formsubmit.co')
-                ? {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify(formDataObj)
-                }
-                : {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/json'
-                    },
-                    body: new FormData(contactForm)
-                };
-
-            fetch(actionUrl, fetchOptions)
+            fetch(actionUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(formDataObj)
+            })
                 .then(async (response) => {
-                    let data = {};
+                    let data;
                     try {
                         data = await response.json();
-                    } catch (err) {
-                        // ignore JSON parse error
+                    } catch (error) {
+                        throw new Error('The email service returned an unreadable response. Please try again.');
                     }
 
-                    if (response.ok && (data.success !== 'false' && data.success !== false)) {
-                        contactForm.reset();
-                        if (formSuccess) formSuccess.classList.add('visible');
-
-                        // Hide success message after 7 seconds
-                        setTimeout(() => {
-                            if (formSuccess) formSuccess.classList.remove('visible');
-                        }, 7000);
-                    } else {
-                        const errMsg = data.message || 'Something went wrong. Please try again or email me directly at hmonisha2007@gmail.com.';
-                        if (formSubmitErrorText) formSubmitErrorText.textContent = errMsg;
-                        if (formSubmitError) formSubmitError.classList.add('visible');
+                    if (!response.ok || !data ||
+                        (data.success !== 'true' && data.success !== true)) {
+                        throw new Error(data && data.message
+                            ? data.message
+                            : 'Your message could not be sent. Please try again or email monisha.vhm@gmail.com directly.');
                     }
+
+                    contactForm.reset();
+                    if (formSuccess) formSuccess.classList.add('visible');
+
+                    setTimeout(() => {
+                        if (formSuccess) formSuccess.classList.remove('visible');
+                    }, 7000);
                 })
-                .catch(() => {
-                    if (formSubmitErrorText) formSubmitErrorText.textContent = 'Unable to send message due to a network issue. Please check your connection or email hmonisha2007@gmail.com directly.';
+                .catch((error) => {
+                    if (formSubmitErrorText) {
+                        formSubmitErrorText.textContent = error && error.message
+                            ? error.message
+                            : 'Unable to send your message. Please check your connection or email monisha.vhm@gmail.com directly.';
+                    }
                     if (formSubmitError) formSubmitError.classList.add('visible');
                 })
                 .finally(() => {
+                    isSubmitting = false;
                     if (submitBtn) {
                         submitBtn.disabled = false;
+                        submitBtn.setAttribute('aria-busy', 'false');
                         submitBtn.innerHTML = defaultBtnHTML;
                     }
                 });
@@ -445,7 +436,10 @@
     }
 
     function showError(inputEl, errorEl, msg) {
-        if (inputEl) inputEl.classList.add('is-invalid');
+        if (inputEl) {
+            inputEl.classList.add('is-invalid');
+            inputEl.setAttribute('aria-invalid', 'true');
+        }
         if (errorEl) {
             errorEl.textContent = msg;
             errorEl.classList.add('visible');
@@ -453,7 +447,10 @@
     }
 
     function hideError(inputEl, errorEl) {
-        if (inputEl) inputEl.classList.remove('is-invalid');
+        if (inputEl) {
+            inputEl.classList.remove('is-invalid');
+            inputEl.setAttribute('aria-invalid', 'false');
+        }
         if (errorEl) {
             errorEl.textContent = '';
             errorEl.classList.remove('visible');
